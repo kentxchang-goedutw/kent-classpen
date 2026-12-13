@@ -428,7 +428,7 @@ dotnet publish -c Release -o ../publish
 
 | 檔案 | 內容 |
 |------|------|
-| `App.xaml`、`Theme.cs` | 馬卡龍配色樣式、介面元件、視窗與訊息框 |
+| `App.xaml`、`Theme.cs` | Windows 11（Fluent）風格配色、介面元件、視窗與訊息框 |
 | `Common.cs` | 題型、常數、登錄檔設定、圖片與螢幕工具 |
 | `Server.cs` | 區網 HTTP 伺服器（學生網頁與 `/api/*`） |
 | `Presets.cs` | 題庫存檔、匯出／匯入 ZIP |
