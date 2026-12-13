@@ -11,17 +11,19 @@ using System.Windows.Shapes;
 
 namespace LanPen
 {
-    /// <summary>馬卡龍配色主題</summary>
+    /// <summary>Windows 11（Fluent）風格配色：中性灰底＋系統藍強調色；其他色調為低飽和語意色。
+    /// 名稱沿用舊版（LAV＝強調色、PINK＝警示紅…），方便其餘程式不需更動。</summary>
     public static class C
     {
-        public const string BG = "#FBF7F4", SURFACE = "#FFFFFF", SURFACE_2 = "#F6F1F8", LINE = "#ECE4EF";
-        public const string INK = "#4A4358", MUTED = "#8F879C";
-        public const string PINK = "#F9D3DF", PINK_D = "#E88AAB";
-        public const string MINT = "#CDEFE2", MINT_D = "#5FBF9C";
-        public const string LAV = "#E2D8F6", LAV_D = "#9C84DB";
-        public const string LEMON = "#FFF1BF", LEMON_D = "#E3BD45";
-        public const string PEACH = "#FFDCCB", PEACH_D = "#EF9A77";
-        public const string SKY = "#D3E8F8", SKY_D = "#6FAEDD";
+        public const string BG = "#F3F3F3", SURFACE = "#FFFFFF", SURFACE_2 = "#F7F7F7", LINE = "#E5E5E5";
+        public const string INK = "#1B1B1B", MUTED = "#616161";
+        public const string ACCENT = "#005FB8";
+        public const string PINK = "#FDE7E9", PINK_D = "#C42B1C";
+        public const string MINT = "#DFF6DD", MINT_D = "#0F7B0F";
+        public const string LAV = "#E1EDF9", LAV_D = ACCENT;
+        public const string LEMON = "#FFF4CE", LEMON_D = "#9D5D00";
+        public const string PEACH = "#FCE8DC", PEACH_D = "#CA5010";
+        public const string SKY = "#E0F4F4", SKY_D = "#00747A";
 
         public static readonly Dictionary<string, (string bg, string deep)> TONES = new()
         {
@@ -74,7 +76,7 @@ namespace LanPen
     public static class Th
     {
         public static readonly DependencyProperty RadiusProperty = DependencyProperty.RegisterAttached(
-            "Radius", typeof(CornerRadius), typeof(Th), new PropertyMetadata(new CornerRadius(16)));
+            "Radius", typeof(CornerRadius), typeof(Th), new PropertyMetadata(new CornerRadius(6)));
         public static void SetRadius(DependencyObject o, CornerRadius v) => o.SetValue(RadiusProperty, v);
         public static CornerRadius GetRadius(DependencyObject o) => (CornerRadius)o.GetValue(RadiusProperty);
 
@@ -111,7 +113,7 @@ namespace LanPen
         public static double Scale = 1.0;
 
         public static readonly FontFamily Font =
-            new FontFamily("Microsoft JhengHei UI, Microsoft JhengHei, Segoe UI Emoji, Segoe UI Symbol");
+            new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft JhengHei UI, Microsoft JhengHei, Segoe UI Emoji, Segoe UI Symbol");
 
         public static TextBlock Text(string text, double? size = null, FontWeight? weight = null, string color = null)
         {
@@ -127,9 +129,20 @@ namespace LanPen
         {
             ButtonBase b = checkable ? new ToggleButton() : new Button();
             b.Content = Text(text);
-            b.MinHeight = height;
-            if (font != null) b.FontSize = font.Value;
-            if (tone != null)
+            // 一般視窗的按鈕為原設計的一半大小；文字固定 14，避免縮太小看不清楚（工具列按鈕會另外指定尺寸）
+            b.MinHeight = height / 2;
+            b.FontSize = 14;
+            if (tone == "lav")   // 主要動作：Windows 11 強調色按鈕（實心藍底白字）
+            {
+                b.Background = C.B(C.ACCENT);
+                b.BorderBrush = C.B(C.ACCENT);
+                b.Foreground = Brushes.White;
+                Th.SetHover(b, C.B("#196EBF"));
+                Th.SetPress(b, C.B("#317CC4"));
+                Th.SetCheckedBg(b, C.B("#004C93"));
+                Th.SetCheckedBorder(b, C.B("#004C93"));
+            }
+            else if (tone != null)
             {
                 var (bg, deep) = C.TONES[tone];
                 b.Background = C.B(bg);
@@ -152,9 +165,10 @@ namespace LanPen
         /// <summary>小方塊按鈕（無內距）</summary>
         public static ButtonBase Square(string text, double w, double h, string tip = null, string tone = null, double? font = null)
         {
-            var b = Btn(text, tone, h, font: font);
-            b.Width = w;
-            b.Height = h;
+            var b = Btn(text, tone, h);
+            b.Width = w / 2;
+            b.Height = h / 2;
+            if (font != null) b.FontSize = Math.Max(12, Math.Round(font.Value * 0.6));
             b.Padding = new Thickness(0);
             if (tip != null) b.ToolTip = tip;
             return b;
@@ -167,10 +181,10 @@ namespace LanPen
             if (wrap) t.TextWrapping = TextWrapping.Wrap;
             switch (kind)
             {
-                case "h1": t.FontSize = 28; t.FontWeight = FontWeights.ExtraBold; break;
-                case "h2": t.FontSize = 19; t.FontWeight = FontWeights.ExtraBold; break;
+                case "h1": t.FontSize = 28; t.FontWeight = FontWeights.SemiBold; break;
+                case "h2": t.FontSize = 20; t.FontWeight = FontWeights.SemiBold; break;
                 case "muted": t.Foreground = C.B(C.MUTED); break;
-                case "section": t.Foreground = C.B(C.MUTED); t.FontSize = 13; t.FontWeight = FontWeights.Bold; break;
+                case "section": t.Foreground = C.B(C.MUTED); t.FontSize = 13; t.FontWeight = FontWeights.SemiBold; break;
             }
             return t;
         }
@@ -182,7 +196,7 @@ namespace LanPen
                 Background = C.B(soft ? C.SURFACE_2 : C.SURFACE),
                 BorderBrush = soft ? null : C.B(C.LINE),
                 BorderThickness = new Thickness(soft ? 0 : 1),
-                CornerRadius = new CornerRadius(soft ? 16 : 22),
+                CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(pad),
             };
             return b;
@@ -193,8 +207,22 @@ namespace LanPen
             e.Effect = new DropShadowEffect
             {
                 BlurRadius = blur, ShadowDepth = dy, Direction = 270,
-                Color = Color.FromRgb(120, 100, 150), Opacity = alpha / 255.0,
+                Color = Colors.Black, Opacity = alpha / 255.0 * 0.6,
             };
+        }
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        /// <summary>Windows 11：標題列與視窗底色一致、圓角視窗（舊版 Windows 會忽略）。</summary>
+        public static void StyleTitleBar(Window w)
+        {
+            var hwnd = new WindowInteropHelper(w).Handle;
+            var c = C.Col(C.BG);
+            int colorref = c.R | (c.G << 8) | (c.B << 16);
+            int round = 2;   // DWMWCP_ROUND
+            DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));      // DWMWA_WINDOW_CORNER_PREFERENCE
+            DwmSetWindowAttribute(hwnd, 35, ref colorref, sizeof(int));   // DWMWA_CAPTION_COLOR
         }
 
         public static Image ScaledImage(ImageSource src = null)
@@ -223,21 +251,21 @@ namespace LanPen
         {
             var b = new ToggleButton
             {
-                MinHeight = 150,
+                MinHeight = 75,
                 Background = C.B(C.SURFACE),
                 BorderBrush = C.B(C.LINE),
-                BorderThickness = new Thickness(2),
-                Padding = new Thickness(12, 16, 12, 16),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(6, 8, 6, 8),
                 HorizontalContentAlignment = HorizontalAlignment.Center,
             };
-            Th.SetRadius(b, new CornerRadius(24));
+            Th.SetRadius(b, new CornerRadius(8));
             Th.SetCheckedBg(b, C.B(C.LAV));
             Th.SetCheckedBorder(b, C.B(C.LAV_D));
-            Th.SetCheckedThickness(b, new Thickness(3));
+            Th.SetCheckedThickness(b, new Thickness(2));
             var sp = new StackPanel();
-            sp.Children.Add(Text(emoji, 40));
-            sp.Children.Add(Text(title, 20, FontWeights.ExtraBold));
-            sp.Children.Add(Text(sub, 13, FontWeights.Normal, C.MUTED));
+            sp.Children.Add(Text(emoji, 20));
+            sp.Children.Add(Text(title, 15, FontWeights.SemiBold));
+            sp.Children.Add(Text(sub, 12, FontWeights.Normal, C.MUTED));
             b.Content = sp;
             return b;
         }
@@ -274,10 +302,10 @@ namespace LanPen
             Background = C.B(bg);
             BorderBrush = C.B(border);
             BorderThickness = new Thickness(1);
-            CornerRadius = new CornerRadius(18);
-            Padding = new Thickness(16, 8, 16, 8);
+            CornerRadius = new CornerRadius(14);
+            Padding = new Thickness(14, 6, 14, 6);
             VerticalAlignment = VerticalAlignment.Center;
-            tb = new TextBlock { Text = text, FontWeight = FontWeights.ExtraBold, VerticalAlignment = VerticalAlignment.Center };
+            tb = new TextBlock { Text = text, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
             Child = tb;
         }
 
@@ -340,7 +368,7 @@ namespace LanPen
         public void Stretch() => RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
     }
 
-    /// <summary>所有視窗的基底：馬卡龍底色、字型、依介面比例縮放。</summary>
+    /// <summary>所有視窗的基底：Windows 11 底色、字型、依介面比例縮放。</summary>
     public class MacWindow : Window
     {
         readonly ScaleTransform st;
@@ -368,6 +396,7 @@ namespace LanPen
             st = new ScaleTransform(Ui.Scale, Ui.Scale);
             host = new Border { LayoutTransform = st };
             Content = host;
+            SourceInitialized += (_, __) => Ui.StyleTitleBar(this);
         }
 
         protected UIElement Body { get => host.Child; set => host.Child = value; }
@@ -388,7 +417,7 @@ namespace LanPen
         protected static Thickness Pad(double h, double v) => new Thickness(h, v, h, v);
     }
 
-    /// <summary>馬卡龍風格的訊息視窗（取代 QMessageBox）</summary>
+    /// <summary>Windows 11 風格的訊息視窗（取代 QMessageBox）</summary>
     public class Msg : MacWindow
     {
         bool result;
@@ -410,16 +439,16 @@ namespace LanPen
             if (ask)
             {
                 var no = bottom.Add(Ui.Btn("取消", height: 54));
-                no.MinWidth = 110;
+                no.MinWidth = 55;
                 no.Click += (_, __) => Close();
                 var yes = bottom.Add(Ui.Btn("確定", "lav", 54));
-                yes.MinWidth = 110;
+                yes.MinWidth = 55;
                 yes.Click += (_, __) => { result = true; Close(); };
             }
             else
             {
                 var ok = bottom.Add(Ui.Btn("確定", "lav", 54));
-                ok.MinWidth = 110;
+                ok.MinWidth = 55;
                 ok.Click += (_, __) => { result = true; Close(); };
             }
             v.Add(bottom);

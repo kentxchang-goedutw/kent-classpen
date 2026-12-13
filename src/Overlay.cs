@@ -65,11 +65,11 @@ namespace LanPen
             pxGrid.Children.Add(preview);
             var vb = new Viewbox { Stretch = Stretch.Fill, Child = pxGrid };
 
-            toastText = new TextBlock { Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = 20 };
+            toastText = new TextBlock { Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 20 };
             toast = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(225, 74, 67, 88)),
-                CornerRadius = new CornerRadius(24),
+                Background = new SolidColorBrush(Color.FromArgb(235, 44, 44, 44)),
+                CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(28, 14, 28, 14),
                 Child = toastText,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -80,8 +80,8 @@ namespace LanPen
             };
             // 框選出題時顯示的「取消」按鈕（觸控大屏沒有 Esc 鍵）
             btnCancelRegion = (Button)Ui.Btn("✕ 取消框選", "pink", 64, font: 20);
-            btnCancelRegion.Padding = new Thickness(28, 0, 28, 0);
-            Th.SetRadius(btnCancelRegion, new CornerRadius(24));
+            btnCancelRegion.Padding = new Thickness(14, 0, 14, 0);
+            Th.SetRadius(btnCancelRegion, new CornerRadius(8));
             btnCancelRegion.HorizontalAlignment = HorizontalAlignment.Center;
             btnCancelRegion.VerticalAlignment = VerticalAlignment.Top;
             btnCancelRegion.Margin = new Thickness(0, 28, 0, 0);
@@ -487,7 +487,7 @@ namespace LanPen
                 double rad = 8 * phys;
                 var path = new Path
                 {
-                    Fill = new SolidColorBrush(Color.FromArgb(110, 74, 67, 88)),
+                    Fill = new SolidColorBrush(Color.FromArgb(110, 0, 0, 0)),
                     Data = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(0, 0, W, H)),
                         new RectangleGeometry(sel, rad, rad)),
                 };

@@ -8,6 +8,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using WF = System.Windows.Forms;
@@ -36,7 +37,7 @@ namespace LanPen
             var inner = new Ellipse
             {
                 Fill = C.B(hex), Margin = new Thickness(1.5 + ring * 2),
-                Stroke = light ? C.B("#DDD5E3") : null, StrokeThickness = 1,
+                Stroke = light ? C.B("#D1D1D1") : null, StrokeThickness = 1,
             };
             g.Children.Add(outer);
             g.Children.Add(inner);
@@ -269,7 +270,7 @@ namespace LanPen
             var scr = HasHandle ? Native.ScreenOf(this) : scaleScreen;
             var wa = scr.WorkingArea;
             double unit = Native.DpiScale(scr) * k;   // 1 個介面單位 = 多少實體像素
-            double avail = (vertical ? wa.Height : wa.Width) / unit - 44;   // 扣掉外框與把手
+            double avail = (vertical ? wa.Height : wa.Width) / unit - 70;   // 扣掉外框、陰影空間與把手
             foreach (var p in new[] { startItems, drawItems })
             {
                 p.MaxHeight = vertical ? avail : double.PositiveInfinity;
@@ -288,12 +289,12 @@ namespace LanPen
             b.Padding = new Thickness(0);
             b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             b.VerticalContentAlignment = VerticalAlignment.Stretch;
-            Th.SetRadius(b, new CornerRadius(14));
+            Glass(b, tone);
             var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             sp.Children.Add(new TextBlock { Text = icon, FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center });
             sp.Children.Add(new TextBlock
             {
-                Text = label, FontSize = 12, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center,
+                Text = label, FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 1, 0, 0),
             });
             var g = new Grid();
@@ -303,6 +304,59 @@ namespace LanPen
             b.ToolTip = tip ?? label;
             System.Windows.Automation.AutomationProperties.SetName(b, label);
             return b;
+        }
+
+        static SolidColorBrush Alpha(Color c, byte a)
+        {
+            c.A = a;
+            var b = new SolidColorBrush(c);
+            b.Freeze();
+            return b;
+        }
+
+        /// <summary>工具列按鈕的立體玻璃外觀：半透明底色透出後方畫面，滑過更亮、按下會下沉。</summary>
+        static void Glass(ButtonBase b, string tone)
+        {
+            b.Template = (ControlTemplate)Application.Current.Resources[b is ToggleButton ? "GlassToggleTpl" : "GlassBtnTpl"];
+            bool accent = tone == "lav";
+            string hex = accent ? C.ACCENT : tone != null ? C.TONES[tone].bg : C.SURFACE;
+            var c = C.Col(hex);
+            b.Background = Alpha(c, accent ? (byte)0xD9 : (byte)0xB3);
+            Th.SetHover(b, Alpha(c, accent ? (byte)0xF2 : (byte)0xE6));
+            Th.SetPress(b, Alpha(C.Darker(hex, 112).Color, 0xF2));
+            Th.SetCheckedBg(b, Alpha(C.Col(C.LAV), 0xF2));
+            Th.SetCheckedBorder(b, C.B(C.ACCENT));
+        }
+
+        /// <summary>毛玻璃面板：半透明漸層底、上緣高光、深色細外框與柔和陰影。</summary>
+        static Grid GlassPanel(UIElement child, double radius, double pad, byte topAlpha, byte bottomAlpha)
+        {
+            var panel = new Border
+            {
+                Background = new LinearGradientBrush(Color.FromArgb(topAlpha, 255, 255, 255),
+                    Color.FromArgb(bottomAlpha, 226, 232, 242), 90),
+                BorderBrush = new LinearGradientBrush(Color.FromArgb(240, 255, 255, 255),
+                    Color.FromArgb(70, 255, 255, 255), 90),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(radius - 1),
+                Padding = new Thickness(pad),
+                Child = child,
+            };
+            // 深色細外框：在淺色背景上也看得出邊界
+            var edge = new Border
+            {
+                BorderBrush = new SolidColorBrush(Color.FromArgb(64, 0, 0, 0)), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(radius), Child = panel,
+            };
+            var shadow = new Border
+            {
+                CornerRadius = new CornerRadius(radius), Background = new SolidColorBrush(Color.FromArgb(80, 0, 0, 0)),
+                Margin = new Thickness(2, 6, 2, -2), Effect = new BlurEffect { Radius = 14 },
+            };
+            var g = new Grid { Margin = new Thickness(12) };   // 留出陰影的空間
+            g.Children.Add(shadow);
+            g.Children.Add(edge);
+            return g;
         }
 
         static TextBlock Hint() => new()
@@ -327,14 +381,7 @@ namespace LanPen
 
         Popup Flyout(UIElement content)
         {
-            var card = new Border
-            {
-                Background = C.B(C.SURFACE), BorderBrush = C.B(C.LINE), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(18), Padding = new Thickness(12), Margin = new Thickness(10),
-                Child = content,
-            };
-            Ui.Shadow(card, 24, 4, 46);
-            var host = new Border { LayoutTransform = st, Child = card };
+            var host = new Border { LayoutTransform = st, Child = GlassPanel(content, 16, 12, 0xE0, 0xC0) };
             TextElement.SetFontFamily(host, Ui.Font);
             TextElement.SetFontSize(host, 15);
             TextElement.SetForeground(host, C.B(C.INK));
@@ -373,16 +420,7 @@ namespace LanPen
         void BuildUi()
         {
             bar = new StackPanel();
-            var frame = new Border
-            {
-                Background = new SolidColorBrush(Color.FromArgb(250, 255, 255, 255)),
-                BorderBrush = C.B(C.LINE),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(18),
-                Padding = new Thickness(6),
-                LayoutTransform = st,
-                Child = bar,
-            };
+            var frame = new Border { LayoutTransform = st, Child = GlassPanel(bar, 18, 7, 0xA6, 0x73) };
             TextElement.SetFontSize(frame, 15);
 
             handle = new Border { Background = Brushes.Transparent, Cursor = Cursors.SizeAll, ToolTip = "拖曳移動（拖到螢幕邊緣會自動貼齊）\n點一下收合／展開\n\nMade by 阿剛老師 (LAN Ver)" };
@@ -425,7 +463,7 @@ namespace LanPen
             conn.Click += (_, __) => ShowConnection();
             var text = new TextBlock
             {
-                FontSize = 11, FontWeight = FontWeights.ExtraBold, Foreground = Brushes.White,
+                FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             };
             var badge = new Border
@@ -492,11 +530,11 @@ namespace LanPen
             penBtn.Padding = new Thickness(0);
             penBtn.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             penBtn.VerticalContentAlignment = VerticalAlignment.Stretch;
-            Th.SetRadius(penBtn, new CornerRadius(14));
+            Glass(penBtn, null);
             penColorBar = new Border
             {
                 Width = 30, Height = 7, CornerRadius = new CornerRadius(3.5), Margin = new Thickness(0, 4, 0, 0),
-                BorderBrush = C.B("#DDD5E3"), BorderThickness = new Thickness(0.5),
+                BorderBrush = C.B("#D1D1D1"), BorderThickness = new Thickness(0.5),
             };
             var ps = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             ps.Children.Add(new TextBlock { Text = "✏️", FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center });
@@ -579,7 +617,7 @@ namespace LanPen
                 b.Width = b.Height = 46;
                 b.MinHeight = 0;
                 b.Padding = new Thickness(0);
-                Th.SetRadius(b, new CornerRadius(12));
+                Glass(b, null);
                 b.Content = new Ellipse { Width = 2 * r, Height = 2 * r, Fill = C.B(C.INK) };
                 b.ToolTip = $"{size} px";
                 int s = size;

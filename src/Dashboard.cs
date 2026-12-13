@@ -38,7 +38,7 @@ namespace LanPen
             Background = C.B(C.SURFACE);
             BorderBrush = C.B(C.LINE);
             BorderThickness = new Thickness(1);
-            CornerRadius = new CornerRadius(22);
+            CornerRadius = new CornerRadius(8);
             Width = width;
             Height = height;
             Padding = new Thickness(12);
@@ -47,7 +47,7 @@ namespace LanPen
             bool img = kind is "draw" or "calc";
             body = new Border
             {
-                Background = C.B(C.SURFACE_2), CornerRadius = new CornerRadius(14), Cursor = Cursors.Hand,
+                Background = C.B(C.SURFACE_2), CornerRadius = new CornerRadius(4), Cursor = Cursors.Hand,
                 Padding = new Thickness(img ? 4 : 14), ClipToBounds = true,
             };
             image = Ui.ScaledImage();
@@ -57,22 +57,22 @@ namespace LanPen
             v.Add(body, 1);
 
             var foot = new Row(8) { Height = 44 };
-            name = foot.Add(new TextBlock { FontSize = 17, FontWeight = FontWeights.ExtraBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            name = foot.Add(new TextBlock { FontSize = 17, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             time = foot.Add(Ui.Lbl("", "muted"));
             time.FontSize = 13;
             foot.Stretch();
             if (kind == "draw")  // 計算題沒有重播
             {
                 btnReplay = foot.Add(Ui.Square("🎬", 48, 44, "繪圖重播", "sky", 18));
-                Th.SetRadius(btnReplay, new CornerRadius(12));
+                Th.SetRadius(btnReplay, new CornerRadius(6));
                 btnReplay.Click += (_, __) => ReplayRequested?.Invoke(Key);
             }
             if (img)
             {
                 btnSel = (ToggleButton)foot.Add(Ui.Btn("☆ 選取", height: 44, checkable: true, font: 14));
-                btnSel.Height = 44;
-                btnSel.Padding = new Thickness(12, 0, 12, 0);
-                Th.SetRadius(btnSel, new CornerRadius(12));
+                btnSel.Height = 22;
+                btnSel.Padding = new Thickness(6, 0, 6, 0);
+                Th.SetRadius(btnSel, new CornerRadius(6));
                 btnSel.Checked += (_, __) => OnToggle(true);
                 btnSel.Unchecked += (_, __) => OnToggle(false);
             }
@@ -134,14 +134,14 @@ namespace LanPen
                 var h = new Row(20);
                 h.Add(new Border
                 {
-                    Width = 72, Height = 72, Background = C.B(bg), CornerRadius = new CornerRadius(24),
-                    Child = Ui.Text(opt, 34, FontWeights.ExtraBold).Also(t => t.VerticalAlignment = VerticalAlignment.Center),
+                    Width = 72, Height = 72, Background = C.B(bg), CornerRadius = new CornerRadius(8),
+                    Child = Ui.Text(opt, 34, FontWeights.SemiBold).Also(t => t.VerticalAlignment = VerticalAlignment.Center),
                 });
                 var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                var track = new Border { Height = 34, CornerRadius = new CornerRadius(17), Background = C.B(C.SURFACE_2) };
+                var track = new Border { Height = 34, CornerRadius = new CornerRadius(6), Background = C.B(C.SURFACE_2) };
                 var fill = new Border
                 {
-                    Height = 34, CornerRadius = new CornerRadius(17), Background = C.B(deep),
+                    Height = 34, CornerRadius = new CornerRadius(6), Background = C.B(deep),
                     HorizontalAlignment = HorizontalAlignment.Left, Width = 0,
                 };
                 var tg = new Grid();
@@ -200,7 +200,7 @@ namespace LanPen
                 values[opt] = total > 0 ? (double)n / total : 0;
                 UpdateBar(opt);
                 count.Inlines.Clear();
-                count.Inlines.Add(new Run(n.ToString()) { FontSize = 34, FontWeight = FontWeights.ExtraBold });
+                count.Inlines.Add(new Run(n.ToString()) { FontSize = 34, FontWeight = FontWeights.SemiBold });
                 count.Inlines.Add(new Run($" {(total > 0 ? Math.Round(n * 100.0 / total) : 0)}%") { FontSize = 15, Foreground = C.B(C.MUTED) });
                 names.Text = showNames ? string.Join("、", stats[opt].Select(x => x.name)) : "";
                 names.Visibility = showNames && n > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -224,7 +224,7 @@ namespace LanPen
             Background = C.B(C.SURFACE);
             BorderBrush = C.B(C.LINE);
             BorderThickness = new Thickness(1);
-            CornerRadius = new CornerRadius(22);
+            CornerRadius = new CornerRadius(8);
             Padding = new Thickness(24);
             tb = new TextBlock { TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
             Child = new ScrollViewer { Content = tb, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -267,7 +267,7 @@ namespace LanPen
                 tb.Inlines.Add(new Run(text)
                 {
                     FontSize = Math.Min(22 + (n - 1) * 12, 72), Foreground = C.B(COLORS[i % COLORS.Length]),
-                    FontWeight = FontWeights.ExtraBold,
+                    FontWeight = FontWeights.SemiBold,
                 });
                 if (n > 1)
                     tb.Inlines.Add(new Run($" ×{n}")
@@ -290,27 +290,27 @@ namespace LanPen
             Background = C.B(C.SURFACE);
             BorderBrush = C.B(C.LINE);
             BorderThickness = new Thickness(1);
-            CornerRadius = new CornerRadius(22);
+            CornerRadius = new CornerRadius(8);
             Width = 230;
             Height = 72;
             Padding = new Thickness(16, 8, 14, 8);
             var h = new Row(10);
             dot = h.Add(new TextBlock { Text = "●", FontSize = 16 });
-            name = h.Add(new TextBlock { FontSize = 17, FontWeight = FontWeights.ExtraBold, TextTrimming = TextTrimming.CharacterEllipsis }, 1);
+            name = h.Add(new TextBlock { FontSize = 17, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, 1);
             stateText = new TextBlock { FontSize = 13 };
-            state = h.Add(new Border { CornerRadius = new CornerRadius(10), Child = stateText });
+            state = h.Add(new Border { CornerRadius = new CornerRadius(4), Child = stateText });
             Child = h;
         }
 
         public void SetInfo(Student st)
         {
             name.Text = st.Name ?? "";
-            dot.Foreground = C.B(st.Online ? C.MINT_D : "#D5CEDA");
+            dot.Foreground = C.B(st.Online ? C.MINT_D : "#C8C8C8");
             if (st.Answered)
             {
                 stateText.Text = "✓ 已作答";
                 stateText.Foreground = C.B(C.INK);
-                stateText.FontWeight = FontWeights.ExtraBold;
+                stateText.FontWeight = FontWeights.SemiBold;
                 state.Background = C.B(C.MINT);
                 state.Padding = new Thickness(10, 4, 10, 4);
             }
@@ -354,7 +354,7 @@ namespace LanPen
             btnGrid = top.Add(Ui.Btn("⊞ 回總覽", "lav", 56));
             btnGrid.Click += (_, __) => ShowPage(null);
             var close = top.Add(Ui.Btn("✕ 關閉", "pink", 56));
-            close.MinWidth = 140;
+            close.MinWidth = 70;
             close.Click += (_, __) => Close();
             v.Add(top);
 
@@ -365,7 +365,7 @@ namespace LanPen
             var sg = new Grid();
             single = Ui.ScaledImage();
             sg.Children.Add(single);
-            singleBadge = new Chip("", "#A08F879C", "#008F879C")
+            singleBadge = new Chip("", "#A0000000", "#00000000")
             {
                 HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
                 Padding = new Thickness(16, 6, 16, 6),
@@ -475,10 +475,10 @@ namespace LanPen
                 g.Children.Add(Ui.ScaledImage(pages[i]));
                 g.Children.Add(new Border
                 {
-                    Width = 34, Height = 34, CornerRadius = new CornerRadius(15),
-                    Background = new SolidColorBrush(Color.FromArgb(150, 143, 135, 156)),
+                    Width = 34, Height = 34, CornerRadius = new CornerRadius(6),
+                    Background = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)),
                     HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
-                    Child = Ui.Text((i + 1).ToString(), 16, FontWeights.ExtraBold, "#FFFFFF")
+                    Child = Ui.Text((i + 1).ToString(), 16, FontWeights.SemiBold, "#FFFFFF")
                         .Also(t => t.VerticalAlignment = VerticalAlignment.Center),
                 });
                 if (i < empty.Count && empty[i])
@@ -545,7 +545,7 @@ namespace LanPen
         ToggleButton Seg(string text, double h = 52)
         {
             var b = (ToggleButton)Ui.Btn(text, height: h, checkable: true);
-            Th.SetRadius(b, new CornerRadius(14));
+            Th.SetRadius(b, new CornerRadius(6));
             return b;
         }
 
@@ -659,10 +659,10 @@ namespace LanPen
         ToggleButton Tab(string text)
         {
             var b = (ToggleButton)Ui.Btn(text, height: 52, checkable: true, font: 17);
-            b.FontWeight = FontWeights.ExtraBold;
+            b.FontWeight = FontWeights.SemiBold;
             b.Background = Brushes.Transparent;
             b.BorderThickness = new Thickness(0);
-            b.Padding = new Thickness(26, 10, 26, 10);
+            b.Padding = new Thickness(13, 5, 13, 5);
             Th.SetCheckedBg(b, C.B(C.SURFACE));
             Th.SetCheckedBorder(b, C.B(C.LINE));
             Th.SetCheckedThickness(b, new Thickness(1));

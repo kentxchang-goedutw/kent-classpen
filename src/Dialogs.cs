@@ -46,7 +46,7 @@ namespace LanPen
             info.Add(Ui.Lbl("連線網址", "section"));
             urlLabel = Ui.Lbl("", wrap: true);
             urlLabel.FontSize = 30;
-            urlLabel.FontWeight = FontWeights.ExtraBold;
+            urlLabel.FontWeight = FontWeights.SemiBold;
             urlLabel.Foreground = C.B(C.LAV_D);
             info.Add(urlLabel);
 
@@ -92,7 +92,7 @@ namespace LanPen
             countLabel = bottom.Add(new Chip());
             bottom.Stretch();
             var close = bottom.Add(Ui.Btn("關閉", "lav", 56));
-            close.MinWidth = 160;
+            close.MinWidth = 80;
             close.Click += (_, __) => Close();
             root.Add(bottom);
             Body = root;
@@ -137,7 +137,7 @@ namespace LanPen
                     if (m[y + skip][x + skip]) geo.Children.Add(new RectangleGeometry(new Rect(x, y, 1, 1)));
             var dg = new DrawingGroup();
             dg.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(0, 0, size, size))));
-            dg.Children.Add(new GeometryDrawing(C.B("#2E2838"), null, geo));
+            dg.Children.Add(new GeometryDrawing(C.B("#1B1B1B"), null, geo));
             var img = new DrawingImage(dg);
             img.Freeze();
             return img;
@@ -159,7 +159,7 @@ namespace LanPen
             var sp = new StackPanel { Margin = new Thickness(8) };
             void H(string text, string color) => sp.Children.Add(new TextBlock
             {
-                Text = text, FontSize = 19, FontWeight = FontWeights.ExtraBold, Foreground = C.B(color),
+                Text = text, FontSize = 19, FontWeight = FontWeights.SemiBold, Foreground = C.B(color),
                 Margin = new Thickness(0, sp.Children.Count > 0 ? 18 : 0, 0, 6),
             });
             void P(params (string text, bool bold)[] parts)
@@ -204,7 +204,7 @@ namespace LanPen
             card.Child = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             v.Add(card, 1);
             var btn = Ui.Btn("我知道了", "lav", 56);
-            btn.MinWidth = 160;
+            btn.MinWidth = 80;
             btn.HorizontalAlignment = HorizontalAlignment.Right;
             btn.Click += (_, __) => Close();
             v.Add(btn);
@@ -258,13 +258,13 @@ namespace LanPen
             bottom.Add(new Chip($"👥 目前在線 {server.OnlineCount()} 位學生"));
             bottom.Stretch();
             var cancel = bottom.Add(Ui.Btn("取消", height: 60));
-            cancel.MinWidth = 140;
+            cancel.MinWidth = 70;
             cancel.Click += (_, __) => Close();
             var save = bottom.Add(Ui.Btn("💾 存入題庫", "mint", 60, font: 18));
             save.ToolTip = "先存起來，之後在「📚 題庫」一鍵派送";
             save.Click += (_, __) => SavePreset();
             var send = bottom.Add(Ui.Btn("🚀 發送任務", "lav", 60, font: 19));
-            send.MinWidth = 220;
+            send.MinWidth = 110;
             send.Click += (_, __) => SendMission();
             v.Add(bottom);
             Body = v;
@@ -338,7 +338,7 @@ namespace LanPen
             counter = top.Add(new Chip());
             top.Stretch();
             var close = top.Add(Ui.Btn("✕ 關閉", "pink", 56));
-            close.MinWidth = 140;
+            close.MinWidth = 70;
             close.Click += (_, __) => Close();
             v.Add(top);
 
@@ -359,7 +359,7 @@ namespace LanPen
             btnPrev = nav.Add(Ui.Btn("◀  上一位", "sky", 64, font: 19));
             nav.Stretch();
             btnNext = nav.Add(Ui.Btn("下一位  ▶", "sky", 64, font: 19));
-            btnPrev.MinWidth = btnNext.MinWidth = 220;
+            btnPrev.MinWidth = btnNext.MinWidth = 110;
             btnPrev.Click += (_, __) => Go(-1);
             btnNext.Click += (_, __) => Go(1);
             v.Add(nav);
@@ -405,7 +405,7 @@ namespace LanPen
             top.Add(Ui.Lbl($"🔍 並排比較 {selected.Count} 份作答", "h1"));
             top.Stretch();
             var close = top.Add(Ui.Btn("✕ 關閉", "pink", 56));
-            close.MinWidth = 140;
+            close.MinWidth = 70;
             close.Click += (_, __) => Close();
             v.Add(top);
             int cols = selected.Count == 1 ? 1 : 2;
@@ -419,8 +419,8 @@ namespace LanPen
                 var cv = new Col(8);
                 var tag = new Border
                 {
-                    Background = C.B(tones[i % 4]), CornerRadius = new CornerRadius(14), Padding = new Thickness(8),
-                    Child = Ui.Text(selected[i].name, 20, FontWeights.ExtraBold),
+                    Background = C.B(tones[i % 4]), CornerRadius = new CornerRadius(8), Padding = new Thickness(8),
+                    Child = Ui.Text(selected[i].name, 20, FontWeights.SemiBold),
                 };
                 cv.Add(tag);
                 cv.Add(Ui.ScaledImage(selected[i].pm), 1);
@@ -461,10 +461,10 @@ namespace LanPen
             var bottom = new Row(10);
             bottom.Stretch();
             var cancel = bottom.Add(Ui.Btn("取消", height: 60));
-            cancel.MinWidth = 140;
+            cancel.MinWidth = 70;
             cancel.Click += (_, __) => Close();
             var ok = bottom.Add(Ui.Btn("💾 儲存", "lav", 60, font: 19));
-            ok.MinWidth = 200;
+            ok.MinWidth = 100;
             ok.Click += (_, __) => { Ok = true; Close(); };
             v.Add(bottom);
             Body = v;
@@ -532,7 +532,7 @@ namespace LanPen
 
             var thumb = new Border
             {
-                Width = 316, Height = 170, Background = C.B(C.SURFACE_2), CornerRadius = new CornerRadius(14),
+                Width = 316, Height = 170, Background = C.B(C.SURFACE_2), CornerRadius = new CornerRadius(4),
                 Cursor = Cursors.Hand, Padding = new Thickness(4),
                 Child = Ui.ScaledImage(store.Pixmap(it)),
             };
@@ -542,17 +542,17 @@ namespace LanPen
             var row = new Row(8);
             var num = new Border
             {
-                Width = 30, Height = 30, Background = C.B(C.LAV), CornerRadius = new CornerRadius(10),
+                Width = 30, Height = 30, Background = C.B(C.LAV), CornerRadius = new CornerRadius(4),
                 Child = new TextBlock
                 {
-                    Text = (index + 1).ToString(), FontWeight = FontWeights.ExtraBold, FontSize = 14,
+                    Text = (index + 1).ToString(), FontWeight = FontWeights.SemiBold, FontSize = 14,
                     HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 },
             };
             row.Add(num);
             var title = new TextBlock
             {
-                Text = it.Title, FontSize = 17, FontWeight = FontWeights.ExtraBold, ToolTip = it.Title,
+                Text = it.Title, FontSize = 17, FontWeight = FontWeights.SemiBold, ToolTip = it.Title,
                 TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
             };
             row.Add(title, 1);
@@ -562,10 +562,10 @@ namespace LanPen
             };
             row.Add(new Border
             {
-                Background = C.B(tone), CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 0, 10, 0), Height = 30,
+                Background = C.B(tone), CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 0, 10, 0), Height = 30,
                 Child = new TextBlock
                 {
-                    Text = MissionType.Label(it.Type), FontSize = 13, FontWeight = FontWeights.ExtraBold,
+                    Text = MissionType.Label(it.Type), FontSize = 13, FontWeight = FontWeights.SemiBold,
                     VerticalAlignment = VerticalAlignment.Center,
                 },
             });
@@ -574,7 +574,7 @@ namespace LanPen
             bool live = cp.LivePresetId == it.Id && cp.Server.MissionTypeNow != MissionType.NONE;
             var btns = new Row(6);
             var send = btns.Add(Ui.Btn(live ? "📡 派送中" : "🚀 派送", live ? "mint" : "lav", 52, font: 17), 1);
-            send.Height = 52;
+            send.Height = 26;
             send.Padding = new Thickness(4, 0, 4, 0);
             send.Click += (_, __) => { if (cp.SendPreset(it.Id)) Refresh(); };
             foreach (var (text, tip, slot) in new (string, string, Action)[]
@@ -711,7 +711,7 @@ namespace LanPen
             var cv = new Col(12);
             name = new TextBlock
             {
-                TextAlignment = TextAlignment.Center, MinHeight = 130, FontWeight = FontWeights.ExtraBold,
+                TextAlignment = TextAlignment.Center, MinHeight = 130, FontWeight = FontWeights.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
             cv.Add(name);
@@ -722,9 +722,9 @@ namespace LanPen
             text.FontWeight = FontWeights.Bold;
             text.Margin = new Thickness(20);
             text.HorizontalAlignment = HorizontalAlignment.Center;
-            choiceText = Ui.Text("", 120, FontWeights.ExtraBold);
+            choiceText = Ui.Text("", 120, FontWeights.SemiBold);
             choiceText.VerticalAlignment = VerticalAlignment.Center;
-            choice = new Border { CornerRadius = new CornerRadius(40), Child = choiceText, Width = 300 };
+            choice = new Border { CornerRadius = new CornerRadius(12), Child = choiceText, Width = 300 };
             stack.Children.Add(image);
             stack.Children.Add(text);
             stack.Children.Add(choice);
@@ -741,7 +741,7 @@ namespace LanPen
             btnZoom = bottom.Add(Ui.Btn("🔍 放大作答", "sky", 64, font: 18));
             btnZoom.Click += (_, __) => ZoomAnswer();
             btnAgain = bottom.Add(Ui.Btn("🎲 再抽一次", "lav", 64, font: 20));
-            btnAgain.MinWidth = 220;
+            btnAgain.MinWidth = 110;
             btnAgain.Click += (_, __) => Start();
             var close = bottom.Add(Ui.Btn("✕ 關閉", "pink", 64, font: 18));
             close.Click += (_, __) => Close();

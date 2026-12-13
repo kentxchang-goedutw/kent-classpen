@@ -291,7 +291,7 @@ namespace LanPen
             counter = top.Add(new Chip());
             top.Stretch();
             var close = top.Add(Ui.Btn("✕ 關閉", "pink", 56));
-            close.MinWidth = 140;
+            close.MinWidth = 70;
             close.Click += (_, __) => Close();
             v.Add(top);
 
@@ -317,9 +317,9 @@ namespace LanPen
             foreach (int sp in SPEEDS)
             {
                 var b = (ToggleButton)Ui.Btn($"{sp}X", height: 60, checkable: true, font: 18);
-                b.Width = 70;
+                b.Width = 35;
                 b.Padding = new Thickness(0);
-                Th.SetRadius(b, new CornerRadius(14));
+                Th.SetRadius(b, new CornerRadius(6));
                 int s = sp;
                 b.Click += (_, __) => SetSpeed(s);
                 b.IsChecked = sp == speed;
