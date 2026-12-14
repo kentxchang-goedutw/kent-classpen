@@ -133,10 +133,11 @@ namespace LanPen
             ApplyScale(scaleScreen, true);
             Loaded += (_, __) => DockAt(WF.Screen.PrimaryScreen, "right");
 
-            // 工具列閒置 5 秒（沒有點它）就自動收合；滑鼠停在工具列上或選單開著時先不收
+            // 非繪圖模式下，工具列閒置 5 秒（沒有點它）就自動收合；滑鼠停在工具列上或選單開著時先不收
             idle = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             idle.Tick += (_, __) =>
             {
+                if (drawing) return;
                 if (Native.PhysBounds(this).Contains(WF.Cursor.Position)) return;
                 if (new[] { penFly, shapeFly, boardFly }.Any(p => p.IsOpen)) return;
                 if (!collapsed) SetCollapsed(true);
